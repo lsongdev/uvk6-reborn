@@ -9,8 +9,8 @@
 
 static const uint8_t SI47XX_I2C_ADDR = 0x22;
 
-#define RST_HIGH GPIO_Write(GPIO_BK1080, false)
-#define RST_LOW GPIO_Write(GPIO_BK1080, true)
+#define RST_HIGH GPIO_Write(GPIO_SI4732_RESET, false)
+#define RST_LOW GPIO_Write(GPIO_SI4732_RESET, true)
 
 RSQStatus rsqStatus;
 static SsbMode currentSsbMode;

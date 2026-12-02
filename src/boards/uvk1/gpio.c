@@ -10,6 +10,7 @@ const Py32GpioLine GPIO_LINES[] = {
   [GPIO_ST7565_A0] = UVK1_LINE_LCD_DC, // idle high
   [GPIO_ST7565_RES] = PY32_GPIO_NONE,
   [GPIO_BK1080] = PY32_GPIO_NONE,
+  [GPIO_SI4732_RESET] = PY32_GPIO_NONE,
   [GPIO_AUDIO_PATH] = UVK1_LINE_AUDIO, // idle low (mute)
   [GPIO_PTT] = UVK1_LINE_PTT, // pull up
   // The matrix runs from the high pins down (reference PIN_COL(n) = PB6-n,

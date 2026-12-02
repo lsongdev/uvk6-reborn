@@ -13,6 +13,7 @@ const Py32GpioLine GPIO_LINES[] = {
   [GPIO_ST7565_A0]  = UVK10PRO_LINE_LCD_DC,
   [GPIO_ST7565_RES] = PY32_GPIO_NONE, // stock sends software reset
   [GPIO_BK1080]     = PY32_GPIO_NONE, // no verified reset/enable GPIO
+  [GPIO_SI4732_RESET] = PY32_GPIO_NONE, // K10 enable path not yet established
   [GPIO_AUDIO_PATH] = PY32_GPIO_NONE, // do not drive PA on a mapping-only port
   [GPIO_PTT]        = UVK10PRO_LINE_PTT, // input, active-low
   // Keyboard uses 4 outputs x 5 inputs; existing shared scanner cannot

@@ -13,7 +13,8 @@ typedef enum {
   GPIO_ST7565_CS, // Optional: hardware chip select on UV-K6.
   GPIO_ST7565_A0,
   GPIO_ST7565_RES,
-  GPIO_BK1080,     // BK1080 enable (low = on); SI4732 reset on the mod.
+  GPIO_BK1080,     // BK1080 enable (low = on), if the board has one.
+  GPIO_SI4732_RESET, // Independent SI4732 reset (legacy K6 mod shares the pin).
   GPIO_AUDIO_PATH, // Speaker amplifier.
   GPIO_PTT,        // Input, low while pressed.
   // Key matrix, in devices/keyboard.c scan order; each group contiguous.

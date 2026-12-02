@@ -61,7 +61,7 @@ uint16_t I2C_ReadBuffer(void *buffer, uint16_t size) {
 uint32_t GetUptimeMs(void) { static uint32_t time; return ++time; }
 void TIMER_DelayUs(uint32_t delay) { (void)delay; }
 void SYS_DelayMs(uint32_t delay) { (void)delay; }
-void GPIO_Write(GpioLine line, bool high) { assert(line == GPIO_BK1080); (void)high; }
+void GPIO_Write(GpioLine line, bool high) { assert(line == GPIO_SI4732_RESET); (void)high; }
 static unsigned patchBytes;
 static bool readPatch(uint16_t offset, uint8_t *buffer, uint16_t size) {
   assert(offset == patchBytes && size <= 64);
