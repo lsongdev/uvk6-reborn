@@ -59,7 +59,7 @@ for name in ("GPIO_KEY_OUT0", "GPIO_KEY_OUT1", "GPIO_KEY_OUT2", "GPIO_KEY_OUT3",
              "GPIO_AUDIO_PATH", "GPIO_BK1080"):
     expect_line(k10, name, "PY32_GPIO_NONE")
 
-// The GPIO tables no longer own the physical values; each board config does.
+# The GPIO tables no longer own the physical values; each board config does.
 for symbol,number in {"UVK1_BK_CSN":9,"UVK1_BK_SCL":8,"UVK1_BK_SDA":9}.items():
     assert re.search(r"#define\\s+" + symbol + r"\\s+" + str(number) + r"u\\b", k1pins)
 assert "UVK6_LINE_BK_SCL" in k6pins and "GPIOC_PIN_BK48X9_SCL" in k6pins
