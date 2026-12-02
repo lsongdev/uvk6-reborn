@@ -29,6 +29,12 @@
 #define BOARD_LCD_CLEAR_WIDTH 132u
 #define BOARD_BACKLIGHT_RGB 0
 #define UVK1_FLASH_CS 3u // PA3
+// Board-specific alternate-function pins (do not scatter PA pin numbers in board.c).
+#define UVK1_NOR_SCK_PIN 0u // PA0
+#define UVK1_NOR_MOSI_PIN 1u // PA1
+#define UVK1_NOR_MISO_PIN 2u // PA2
+#define UVK1_KPLUG_TX_PIN 9u // PA9
+#define UVK1_KPLUG_RX_PIN 10u // PA10
 #define UVK1_FLASHLIGHT 13u // PC13
 #define UVK1_LINE_AUDIO PY32_GPIO_LINE(A, 8)
 #define UVK1_LINE_PTT PY32_GPIO_LINE(B, 10)

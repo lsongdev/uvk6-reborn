@@ -1,4 +1,5 @@
 #include "hal/board.h"
+#include "boards/uvk6/config.h"
 #include "hal/system.h"
 #include "drivers/dp32g030/portcon.h"
 #include "drivers/dp32g030/pwmplus.h"
@@ -11,10 +12,10 @@ void BOARD_BacklightInit(void) {
 
   PORTCON_PORTB_SEL0 &= ~(0
                           // Back light
-                          | PORTCON_PORTB_SEL0_B6_MASK);
+                          | UVK6_BACKLIGHT_MUX_MASK);
   PORTCON_PORTB_SEL0 |= 0
                         // Back light PWM
-                        | PORTCON_PORTB_SEL0_B6_BITS_PWMP0_CH0;
+                        | UVK6_BACKLIGHT_MUX_PWM;
 
   PWM_PLUS0_GEN =
       PWMPLUS_GEN_CH0_OE_BITS_ENABLE | PWMPLUS_GEN_CH0_OUTINV_BITS_ENABLE | 0;

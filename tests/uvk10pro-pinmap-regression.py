@@ -10,6 +10,8 @@ root = Path(__file__).resolve().parent.parent
 read = lambda path: (root / path).read_text()
 
 k1 = read("src/boards/uvk1/gpio.c")
+k1board = read("src/boards/uvk1/board.c")
+k6backlight = read("src/boards/uvk6/backlight.c")
 k1pins = read("src/boards/uvk1/config.h")
 k6pins = read("src/boards/uvk6/config.h")
 k10 = read("src/boards/uvk10pro/gpio.c")
@@ -67,5 +69,10 @@ assert "#define BOARD_LCD_SPI_PRESCALER 3u" in k10pins
 assert "#define BOARD_LCD_SOFT_RESET_MS 120u" in k10pins
 assert "#define BOARD_BACKLIGHT_RGB 1" in k10pins
 assert "UVK10PRO_LINE_LCD_DC" in k10pins
+for pin in ("UVK1_NOR_SCK_PIN", "UVK1_NOR_MOSI_PIN", "UVK1_NOR_MISO_PIN",
+            "UVK1_KPLUG_TX_PIN", "UVK1_KPLUG_RX_PIN"):
+    assert pin in k1pins and pin in k1board
+for item in ("UVK6_BACKLIGHT_MUX_MASK", "UVK6_BACKLIGHT_MUX_PWM"):
+    assert item in k6pins and item in k6backlight
 
 print("K10 Pro RF pin map and K1 isolation: OK")
