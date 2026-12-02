@@ -13,7 +13,7 @@
 
 关键参考有 [泉盛产品入口](https://qsfj.com/products/11145)（网页为动态加载，直接抓取可能为空）、[泉盛写频 App 隐私政策](https://qsfj.com/privacy-policy.html)、[Ham Imports 对厂商宣传/数据表的整理](https://hamimports.com/radio/quansheng-uv-k10-pro/)、[IJV Firmware V6 官方安装文档](https://ijvradio.com/manual/v6/en/inizio.html)、[guanzi008 对原厂 K10 Pro 固件的逆向研究](https://github.com/guanzi008/uv-k10pro-firmware/blob/main/docs/hardware-research.md)及 [qshosfw K10 Pro 板级定义](https://github.com/qshosfw/kern/blob/main/src/board/uv-k1/src/pins/k10_pro.rs)。
 
-**证据边界**：整理时没有持有/拆解本台 UV-K10 Pro，也没有读取目标设备的芯片丝印、USB 枚举、JEDEC ID、Bootloader hello 或射频测量值。下文写“原厂固件观察”时指公开研究者对指定二进制的分析，**不代表本文作者重新完成该逆向实验**。
+**证据边界**：整理时没有持有/拆解本台 UV-K10 Pro，也没有读取目标设备的芯片丝印、USB 枚举、JEDEC ID、Bootloader hello 或射频测量值。下文写“原厂固件观察”时指公开研究者对指定二进制的分析，**不代表本文作者重新完成该逆向实验**。2026-12-02，设备所有者另行明确确认：**该机采用单色像素显示屏和可调彩色背光**。此项是所有者直接确认的整机外观/功能事实；像素精确分辨率、液晶驱动 IC、RGB 三路电气引脚和 PCB 走线仍依赖下面的固件研究及实机核验。
 
 ## 1. 型号、硬件配置与可选件
 
@@ -113,7 +113,7 @@ K10 Pro 全功能或 GPS 配置的 GNSS/APRS 为厂商公开功能；一份机�
 - **SPI1 发送单色页数据**，初始化字节符合 **ST7565R / ST7567 兼容命令族**；尚未由屏幕模组丝印唯一确认控制器；
 - **RGB 是红绿蓝三路独立 PWM 背光**，并非原厂帧缓冲具有 16/18/24 bit 彩色像素。
 
-这比直接按广告理解为 TFT 彩屏更有开发和维修意义，但仍是 **B 级固件样本证据**，未独立量测玻璃及 FPC。资料：[guanzi008 原厂显示链路重放](https://github.com/guanzi008/uv-k10pro-firmware/blob/main/docs/display.md)、[qshosfw K10 引脚表](https://github.com/qshosfw/kern/blob/main/src/board/uv-k1/src/pins/k10_pro.rs)。
+**机主已明确确认“单色显示屏 + 彩色背光”的组合**，因此这一基本显示类型不再作为仅凭逆向推断的待确认结论。**128×64 的具体分辨率、ST7565R/ST7567 兼容命令、三路 PWM 引脚映射**仍来自 **B 级固件样本证据**；控制器精确型号、排线和电气极性尚未经实机核对。资料：[guanzi008 原厂显示链路重放](https://github.com/guanzi008/uv-k10pro-firmware/blob/main/docs/display.md)、[qshosfw K10 引脚表](https://github.com/qshosfw/kern/blob/main/src/board/uv-k1/src/pins/k10_pro.rs)。
 
 可查证的键盘事实：渠道资料称正面 **19 键**，另有侧面功能键与 PTT；K10 原厂固件研究的矩阵线为 **4 条扫描输出 × 5 条输入**，并记录 **PC13 独立 PTT**。但外壳键帽的完整主/副标、扫描编号与物理排布顺序仍需 K10 Pro 实物图核对，不能挪用 K6 的 4×4 键位表。
 
@@ -164,7 +164,7 @@ K10 Pro 全功能或 GPS 配置的 GNSS/APRS 为厂商公开功能；一份机�
 | P0 | 主板正反面清晰照片、PCB Revision、MCU/RF/NOR/音频/蓝牙/GNSS 的完整丝印 | 确认 PY32F071C1、BK4829、25Q32、BK1080、SI4732 等到底哪些确实同板 |
 | P0 | 只读备份、JEDEC/SFDP、存储镜像范围及工厂校准独立备份 | 确认 4 MiB、读写边界、校准/Bootloader 保护 |
 | P0 | USB-C Boot 模式枚举、VID/PID、接口描述符及协议抓取（先只读） | 区分原生 USB、桥接、烧录/运行模式 |
-| P1 | 屏幕模组/排线丝印、测试图与背光 PWM 波形 | 确认 ST7565 家族、128×64 单色像素、RGB 背光、方向与连接 |
+| P1 | 屏幕模组/排线丝印、测试图与背光 PWM 波形 | **单色屏 + 彩色背光已获机主确认**；仍需核实 128×64 分辨率、控制器型号、三路 PWM 电气特性、方向与连接 |
 | P1 | I²C 扫描与 SI4732/BK1080 上电、音频选择实测 | 确认广播器件的实际装配和独立音频路径 |
 | P1 | GNSS 模组原始 NMEA、PPS、蓝牙 GATT/串口抓包 | 确认 ATGM336H 后缀、定位/蓝牙芯片及串口复用关系 |
 | P1 | 示波器/频谱仪、50 Ω 假负载下的各档位 TX、接收灵敏度、底噪与温升 | 验证 10 W/各频段功率、杂散及 RF 性能，避免仅凭商家数字下结论 |
