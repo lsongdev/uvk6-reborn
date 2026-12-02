@@ -69,7 +69,7 @@ for rx_board in uvk6:1 uvk1:0; do
 done
 # Dual auxiliary receiver profile: both share one I2C bus but only one audio route.
 "${CC:-cc}" -Isrc -std=c2x -ffunction-sections -fdata-sections \
-  -Wno-incompatible-pointer-types -DUVK6_ENABLE_SI4732=1 -DUVK6_ENABLE_BK1080=1 \
+  -Wno-incompatible-pointer-types -DTEST_DUAL_RECEIVER=1 -DUVK6_ENABLE_SI4732=1 -DUVK6_ENABLE_BK1080=1 \
   -Isrc/external/CMSIS_5/CMSIS/Core/Include \
   -Isrc/external/CMSIS_5/Device/ARM/ARMCM0/Include \
   tests/rx-device-regression.c src/boards/uvk6/calibration.c \

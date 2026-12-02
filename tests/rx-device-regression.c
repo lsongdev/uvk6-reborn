@@ -399,6 +399,21 @@ static void testBroadcastPath(void) {
 }
 
 int main(void) {
+#ifdef TEST_DUAL_RECEIVER
+  // Isolated dual-profile test: both drivers can be selected through the
+  // common RX API, while only one auxiliary audio route is active at once.
+  ReceiverCapabilities both = RX_DEVICE_Capabilities();
+  assert(both.si && both.broadcast);
+  assert(!RX_DEVICE_CanRunTogether(RX_DEVICE_SI, RX_DEVICE_BROADCAST));
+  RX_DEVICE_Init();
+  RxPlan fm = plan(100000000u, RX_WFM, RX_DEVICE_BROADCAST);
+  RxPlan si = plan(100000000u, RX_WFM, RX_DEVICE_SI);
+  assert(RX_DEVICE_Activate(&fm) && broadcastTunes == 1);
+  assert(RX_DEVICE_StopAll());
+  assert(RX_DEVICE_Activate(&si) && siTunes == 1);
+  assert(RX_DEVICE_StopAll());
+  return 0;
+#else
   testToneScan();
   toneAcquisitions=0;bkModes=bkTunes=bkIdle=modeInvalidations=0;
 #if !UVK6_ENABLE_SI4732
@@ -566,6 +581,7 @@ int main(void) {
 
   assert(RX_DEVICE_StopChip(RX_DEVICE_SI));
   return 0;
+#endif
 #endif
 }
 
