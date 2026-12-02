@@ -1,4 +1,5 @@
 #include "hal/spi.h"
+#include "hal/display-config.h"
 #include "drivers/dp32g030/spi.h"
 #include "external/CMSIS_5/Device/ARM/ARMCM0/Include/ARMCM0.h"
 #include "drivers/dp32g030/irq.h"
@@ -33,7 +34,7 @@ void SPI_Init(void) {
   Config.RXFIFO_FULL = 0;
   Config.RXFIFO_OVF = 0;
   Config.MSTR = 1;
-  Config.SPR = 2;
+  Config.SPR = BOARD_LCD_SPI_SPR;
   Config.CPHA = 1;
   Config.CPOL = 1;
   Config.LSB = 0;

@@ -10,8 +10,10 @@ root = Path(__file__).resolve().parent.parent
 read = lambda path: (root / path).read_text()
 
 k1 = read("src/boards/uvk1/gpio.c")
+k1pins = read("src/boards/uvk1/config.h")
+k6pins = read("src/boards/uvk6/config.h")
 k10 = read("src/boards/uvk10pro/gpio.c")
-k10pins = read("src/boards/uvk10pro/pins.h")
+k10pins = read("src/boards/uvk10pro/config.h")
 k1i2c = read("src/boards/uvk1/i2c-pins.c")
 k10i2c = read("src/boards/uvk10pro/i2c-pins.c")
 common = read("src/drivers/py32f071/i2c.c")
@@ -21,17 +23,17 @@ def expect_line(source, symbol, line):
     assert re.search(pattern, source), (symbol, line)
 
 for key, expected in {
-    "GPIO_BK48X9_SCN": "PY32_GPIO_LINE(F, 9)",
-    "GPIO_BK48X9_SCL": "PY32_GPIO_LINE(B, 8)",
-    "GPIO_BK48X9_SDA": "PY32_GPIO_LINE(B, 9)",
+    "GPIO_BK48X9_SCN": "UVK1_LINE_BK_CSN",
+    "GPIO_BK48X9_SCL": "UVK1_LINE_BK_SCL",
+    "GPIO_BK48X9_SDA": "UVK1_LINE_BK_SDA",
 }.items():
     expect_line(k1, key, expected)
 
 for key, expected in {
-    "GPIO_BK48X9_SCN": "PY32_GPIO_LINE(F, UVK10PRO_BK_CSN)",
-    "GPIO_BK48X9_SCL": "PY32_GPIO_LINE(F, UVK10PRO_BK_SCL)",
-    "GPIO_BK48X9_SDA": "PY32_GPIO_LINE(F, UVK10PRO_BK_SDA)",
-    "GPIO_PTT": "PY32_GPIO_LINE(C, 13)",
+    "GPIO_BK48X9_SCN": "UVK10PRO_LINE_BK_CSN",
+    "GPIO_BK48X9_SCL": "UVK10PRO_LINE_BK_SCL",
+    "GPIO_BK48X9_SDA": "UVK10PRO_LINE_BK_SDA",
+    "GPIO_PTT": "UVK10PRO_LINE_PTT",
 }.items():
     expect_line(k10, key, expected)
 
@@ -56,4 +58,14 @@ for name in ("GPIO_KEY_OUT0", "GPIO_KEY_OUT1", "GPIO_KEY_OUT2", "GPIO_KEY_OUT3",
              "GPIO_KEY_IN0", "GPIO_KEY_IN1", "GPIO_KEY_IN2", "GPIO_KEY_IN3",
              "GPIO_AUDIO_PATH", "GPIO_BK1080"):
     expect_line(k10, name, "PY32_GPIO_NONE")
+
+// The GPIO tables no longer own the physical values; each board config does.
+for symbol,number in {"UVK1_BK_CSN":9,"UVK1_BK_SCL":8,"UVK1_BK_SDA":9}.items():
+    assert re.search(r"#define\\s+" + symbol + r"\\s+" + str(number) + r"u\\b", k1pins)
+assert "UVK6_LINE_BK_SCL" in k6pins and "GPIOC_PIN_BK48X9_SCL" in k6pins
+assert "#define BOARD_LCD_SPI_PRESCALER 3u" in k10pins
+assert "#define BOARD_LCD_SOFT_RESET_MS 120u" in k10pins
+assert "#define BOARD_BACKLIGHT_RGB 1" in k10pins
+assert "UVK10PRO_LINE_LCD_DC" in k10pins
+
 print("K10 Pro RF pin map and K1 isolation: OK")

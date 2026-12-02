@@ -1,4 +1,5 @@
 #include "hal/spi.h"
+#include "hal/display-config.h"
 #include "drivers/py32f071/spi.h"
 #include "hal/gpio.h"
 #include "py32f0xx.h"
@@ -15,10 +16,9 @@ static void configure(SPI_TypeDef *spi, uint32_t prescaler) {
   spi->CR1 |= SPI_CR1_SPE;
 }
 
-// SPI1 to the ST7565 at PCLK/64 (750 kHz), as the stock-compatible firmware
-// drives it; chip select is a GPIO line.
+// SPI1 display divider selected by the board profile (K1: /64, K10: /16).
 void SPI_Init(void) {
-  configure(SPI1, 5u);
+  configure(SPI1, BOARD_LCD_SPI_PRESCALER);
   GPIO_Write(GPIO_ST7565_CS, true);
 }
 

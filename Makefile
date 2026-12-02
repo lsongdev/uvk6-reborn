@@ -94,13 +94,15 @@ CFLAGS   := $(COMMON_FLAGS) $(OPTIMIZATION) \
             -fno-delete-null-pointer-checks \
             -fsingle-precision-constant \
             -finline-functions-called-once \
-            -MMD -MP
+            -MMD -MP \
+            -include $(BOARD_DIR)/config.h
 
 # BK4819/BK4829 NFM TX and PA control. ENABLE_TX=0 builds an RX-only image.
 ENABLE_TX ?= 1
 # Exclusive auxiliary receiver selection: 1 = SI4732, 0 = BK1080.
 # No runtime chip-type detection; each board.mk sets its fitted chip.
 ENABLE_SI4732 ?= 0
+ENABLE_BK1080 ?= $(if $(filter 1,$(ENABLE_SI4732)),0,1)
 
 # Debug/Release specific flags
 DEBUG_FLAGS   := -g3 -DDEBUG -Og
@@ -111,7 +113,8 @@ DEFINES  := -DGIT_HASH=\"$(GIT_HASH)\" \
             -DTIME_STAMP=\"$(BUILD_TIME)\" \
             $(MCU_DEFINES) \
             -DUVK6_ENABLE_TX=$(ENABLE_TX) \
-            -DUVK6_ENABLE_SI4732=$(ENABLE_SI4732)
+            -DUVK6_ENABLE_SI4732=$(ENABLE_SI4732) \
+            -DUVK6_ENABLE_BK1080=$(ENABLE_BK1080)
 
 # Include paths
 INC_DIRS := -I./src \
@@ -201,7 +204,7 @@ $(TARGET): $(OBJS) | $(BIN_DIR)
 
 # Feature switches select code at compile time. Objects built with other
 # switches are dropped: make 3.81 timestamps are too coarse to rely on.
-BUILD_FLAGS := ENABLE_TX=$(ENABLE_TX) ENABLE_SI4732=$(ENABLE_SI4732) \
+BUILD_FLAGS := ENABLE_TX=$(ENABLE_TX) ENABLE_SI4732=$(ENABLE_SI4732) ENABLE_BK1080=$(ENABLE_BK1080) \
                BUILD_TYPE=$(BUILD_TYPE)
 FLAGS_FILE := $(OBJ_DIR)/build-flags
 ifneq ($(BUILD_FLAGS),$(shell cat $(FLAGS_FILE) 2>/dev/null))
