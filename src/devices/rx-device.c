@@ -35,10 +35,10 @@ ReceiverCapabilities RX_DEVICE_Capabilities(void) {
     capabilities.bk_am=bk.am;
     capabilities.bk_bandwidth_mask=bk.bandwidth_mask;
     capabilities.bk_ranges=BK48X9_FREQUENCY_RANGES;
-    capabilities.si=UVK6_ENABLE_SI4732;
-    capabilities.broadcast=!UVK6_ENABLE_SI4732;
-    capabilities.ssb_patch=UVK6_ENABLE_SI4732 && RESOURCE_SsbPatchPresent();
-    if (UVK6_ENABLE_SI4732 && capabilities.ssb_patch)
+    capabilities.si=BOARD_HAS_SI4732;
+    capabilities.broadcast=BOARD_HAS_BK1080;
+    capabilities.ssb_patch=BOARD_HAS_SI4732 && RESOURCE_SsbPatchPresent();
+    if (BOARD_HAS_SI4732 && capabilities.ssb_patch)
       SI47XX_SetPatchSource(RESOURCE_SsbPatchRead,RESOURCE_SSB_PATCH_BYTES);
     detected = true;
   }
@@ -54,21 +54,24 @@ void RX_DEVICE_Init(void) {
   TX_DEVICE_Disable(); // Explicitly keep PA off on startup.
   BK48X9_RX_TurnOn();
   runningDevices |= 1u << RX_DEVICE_BK;
-  if (!UVK6_ENABLE_SI4732) (void)BK1080_Standby();
+  if (BOARD_HAS_BK1080) (void)BK1080_Standby();
 }
 
-bool RX_DEVICE_SiActive(void) { return UVK6_ENABLE_SI4732 && isSi4732On; }
+bool RX_DEVICE_SiActive(void) { return BOARD_HAS_SI4732 && isSi4732On; }
 
 bool RX_DEVICE_CanRunTogether(RxDevice a, RxDevice b) {
   if (a == b) return false;
   bool shared = (a == RX_DEVICE_BK && b == RX_DEVICE_BROADCAST) ||
                 (b == RX_DEVICE_BK && a == RX_DEVICE_BROADCAST);
+  const bool bothAux = (a == RX_DEVICE_SI && b == RX_DEVICE_BROADCAST) ||
+                       (b == RX_DEVICE_SI && a == RX_DEVICE_BROADCAST);
+  if (bothAux) return false; // Shared analog-audio route: one at a time.
   return !shared || !BOARD_BroadcastUsesBkVhfPath();
 }
 
 bool RX_DEVICE_ReadRDS(RdsPacket *packet, bool clear_fifo) {
   SI47XX_RdsStatus status;
-  if (!UVK6_ENABLE_SI4732 || !packet || !SI47XX_ReadRDS(&status, clear_fifo)) return false;
+  if (!BOARD_HAS_SI4732 || !packet || !SI47XX_ReadRDS(&status, clear_fifo)) return false;
   memcpy(packet->group.blocks, status.blocks, sizeof(status.blocks));
   memcpy(packet->group.errors, status.errors, sizeof(status.errors));
   packet->fifo_used = status.fifo_used;
@@ -105,12 +108,12 @@ bool RX_DEVICE_StopChip(RxDevice device) {
     BK48X9_Idle();
     break;
   case RX_DEVICE_SI:
-    if (!UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_SI4732) return false;
     if (gDeviceConfig.preferences.si4732_power_off) SI47XX_PowerDown();
     else ok = SI47XX_SetVolume(0);
     break;
   case RX_DEVICE_BROADCAST:
-    if (UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_BK1080) return false;
     ok = BK1080_Standby();
     break;
   }
@@ -231,7 +234,7 @@ static bool preparePlan(const RxPlan *plan, bool foreground) {
       return false;
     break;
   case RX_DEVICE_SI:
-    if (!UVK6_ENABLE_SI4732 || mode == RX_NFM || (mode == RX_WFM &&
+    if (!BOARD_HAS_SI4732 || mode == RX_NFM || (mode == RX_WFM &&
           (plan->frequency_hz < 64000000u || plan->frequency_hz > 108000000u)) ||
         (mode != RX_WFM && plan->frequency_hz > 30000000u))
       return false;
@@ -241,7 +244,7 @@ static bool preparePlan(const RxPlan *plan, bool foreground) {
       return false;
     break;
   case RX_DEVICE_BROADCAST:
-    if (UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_BK1080) return false;
     if (mode != RX_WFM || plan->frequency_hz < 64000000u ||
         plan->frequency_hz > 108000000u)
       return false;
@@ -342,7 +345,7 @@ static bool preparePlan(const RxPlan *plan, bool foreground) {
     return ready;
   }
   case RX_DEVICE_BROADCAST:
-    if (UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_BK1080) return false;
     if (BOARD_BroadcastUsesBkVhfPath()) {
       BK48X9_SetAF(BK48X9_AF_MUTE);
       BK48X9_ToggleAFDAC(false);
@@ -389,12 +392,12 @@ bool RX_DEVICE_Sample(const RxPlan *plan, uint16_t *rssi, bool *open) {
     return true;
   }
   case RX_DEVICE_SI:
-    if (!UVK6_ENABLE_SI4732 || !RSQ_GET()) return false;
+    if (!BOARD_HAS_SI4732 || !RSQ_GET()) return false;
     *rssi = rsqStatus.resp.RSSI;
     snr = rsqStatus.resp.SNR;
     break;
   case RX_DEVICE_BROADCAST:
-    if (UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_BK1080) return false;
     *rssi = BK1080_GetRSSI();
     snr = BK1080_GetSNR();
     break;
@@ -410,21 +413,21 @@ bool RX_DEVICE_RouteAudio(RxDevice selected, bool open) {
   AUDIO_ToggleSpeaker(false);
   audioOpen = false;
   uint8_t devices = runningDevices;
-  if ((!UVK6_ENABLE_SI4732 && (devices & (1u << RX_DEVICE_SI))) ||
-      (UVK6_ENABLE_SI4732 && (devices & (1u << RX_DEVICE_BROADCAST)))) return false;
+  if ((!BOARD_HAS_SI4732 && (devices & (1u << RX_DEVICE_SI))) ||
+      (!BOARD_HAS_BK1080 && (devices & (1u << RX_DEVICE_BROADCAST)))) return false;
   bool ok=true;
   if (devices&(1u<<RX_DEVICE_BK)) {
     BK48X9_MuteAudio();
   }
-  if (UVK6_ENABLE_SI4732 && (devices&(1u<<RX_DEVICE_SI))) ok=SI47XX_SetVolume(0) && ok;
-  if (!UVK6_ENABLE_SI4732 && (devices&(1u<<RX_DEVICE_BROADCAST))) ok=BK1080_Mute(true) && ok;
+  if (BOARD_HAS_SI4732 && (devices&(1u<<RX_DEVICE_SI))) ok=SI47XX_SetVolume(0) && ok;
+  if (BOARD_HAS_BK1080 && (devices&(1u<<RX_DEVICE_BROADCAST))) ok=BK1080_Mute(true) && ok;
   if (!ok || !open) return ok;
   if (!(devices&(1u<<selected))) return false;
   switch(selected) {
   case RX_DEVICE_BK:
     BK48X9_SetAF(BK48X9_AF_FM);BK48X9_ToggleAFDAC(true);break;
-  case RX_DEVICE_SI: if (!UVK6_ENABLE_SI4732) return false; ok=SI47XX_SetVolume(63);break;
-  case RX_DEVICE_BROADCAST: if (UVK6_ENABLE_SI4732) return false; ok=BK1080_Mute(false);break;
+  case RX_DEVICE_SI: if (!BOARD_HAS_SI4732) return false; ok=SI47XX_SetVolume(63);break;
+  case RX_DEVICE_BROADCAST: if (!BOARD_HAS_BK1080) return false; ok=BK1080_Mute(false);break;
   default: return false;
   }
   if (ok) {
@@ -436,7 +439,7 @@ bool RX_DEVICE_RouteAudio(RxDevice selected, bool open) {
 }
 
 bool RX_DEVICE_SeekNative(const RxPlan *plan) {
-  if (!UVK6_ENABLE_SI4732 || !plan || plan->device != RX_DEVICE_SI)
+  if (!BOARD_HAS_SI4732 || !plan || plan->device != RX_DEVICE_SI)
     return false;
   if (plan->parameters.mode == RX_WFM)
     return plan->parameters.step_hz == 50000 ||
@@ -462,7 +465,7 @@ bool RX_DEVICE_SeekStart(const RxPlan *plan, uint32_t lower_hz,
 }
 
 RxSeekResult RX_DEVICE_SeekPoll(RxDevice device, uint32_t *frequency_hz) {
-  if (!UVK6_ENABLE_SI4732 || device != RX_DEVICE_SI)
+  if (!BOARD_HAS_SI4732 || device != RX_DEVICE_SI)
     return RX_SEEK_ERROR;
   switch (SI47XX_SeekPoll(frequency_hz)) {
   case SI_SEEK_BUSY: return RX_SEEK_BUSY;
@@ -473,7 +476,7 @@ RxSeekResult RX_DEVICE_SeekPoll(RxDevice device, uint32_t *frequency_hz) {
 }
 
 void RX_DEVICE_SeekCancel(RxDevice device) {
-  if (UVK6_ENABLE_SI4732 && device == RX_DEVICE_SI)
+  if (BOARD_HAS_SI4732 && device == RX_DEVICE_SI)
     SI47XX_SeekCancel();
 }
 
@@ -485,11 +488,11 @@ bool RX_DEVICE_SeekSignal(RxDevice device, bool *found) {
     *found = BK48X9_IsSquelchOpen();
     return true;
   case RX_DEVICE_SI:
-    if (!UVK6_ENABLE_SI4732 || !RSQ_GET()) return false;
+    if (!BOARD_HAS_SI4732 || !RSQ_GET()) return false;
     *found = rsqStatus.resp.RSSI >= 16 && rsqStatus.resp.SNR >= 7;
     return true;
   case RX_DEVICE_BROADCAST: {
-    if (UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_BK1080) return false;
     // BK1080's 64-76 and 76-108 MHz channel banks are discontinuous.
     // Frequency stepping handles the split without unsafe native seek wraps.
     uint16_t rssi = BK1080_ReadRegister(BK1080_REG_10);
@@ -518,13 +521,13 @@ bool RX_DEVICE_WatchSignal(const RxPlan *plan, bool *found) {
     return true;
   }
   if (plan->device==RX_DEVICE_SI) {
-    if (!UVK6_ENABLE_SI4732 || !RSQ_GET()) return false;
+    if (!BOARD_HAS_SI4732 || !RSQ_GET()) return false;
     uint8_t snr=plan->parameters.squelch<7 ? 7 : plan->parameters.squelch+1u;
     *found=rsqStatus.resp.RSSI>=16 && rsqStatus.resp.SNR>=snr;
     return true;
   }
   if (plan->device==RX_DEVICE_BROADCAST) {
-    if (UVK6_ENABLE_SI4732) return false;
+    if (!BOARD_HAS_BK1080) return false;
     uint16_t rssi=BK1080_ReadRegister(BK1080_REG_10);
     uint16_t snr=BK1080_ReadRegister(BK1080_REG_07);
     if (rssi==UINT16_MAX || snr==UINT16_MAX) return false;

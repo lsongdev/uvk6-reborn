@@ -74,7 +74,7 @@ static const MenuItem receiveItems[] = {
     {"Slot count",0,getSlotCount,changeSlotCount},
     VALUE("SQL open delay",SETTING_SQLOPENTIME),
     VALUE("SQL close delay",SETTING_SQLCLOSETIME),
-#if UVK6_ENABLE_SI4732
+#if BOARD_HAS_SI4732
     VALUE("SI4732 idle",SETTING_SI4732POWEROFF),
 #endif
     VALUE("Filter split",SETTING_BOUND240_280),
@@ -135,7 +135,7 @@ static void getInfo(const MenuItem *item, char *out, uint8_t size) {
     break;
   case 1: TEXT_Number(&t,STORAGE_Capacity()/1024u,1,10); TEXT_Add(&t," KiB"); break;
   case 2: TEXT_Add(&t,"UVR2 "); TEXT_Number(&t,CONFIG_STORE_FORMAT,1,10); break;
-  case 3: TEXT_Add(&t,UVK6_ENABLE_SI4732 ? "SI4732" : "BK1080"); break;
+  case 3: TEXT_Add(&t,BOARD_HAS_SI4732 ? (BOARD_HAS_BK1080 ? "SI+BK1080" : "SI4732") : (BOARD_HAS_BK1080 ? "BK1080" : "None")); break;
   default: TEXT_Add(&t,capabilities.ssb_patch ? "Present" : "Missing"); break;
   }
 }
@@ -147,7 +147,7 @@ static bool openChannels(const MenuItem *item, KEY_Code_t key, Key_State_t state
 static const MenuItem aboutItems[] = {
     {"Firmware",0,getInfo}, {"Storage",1,getInfo}, {"Config",2,getInfo},
     {"FM chip",3,getInfo},
-#if UVK6_ENABLE_SI4732
+#if BOARD_HAS_SI4732
     {"SSB patch",4,getInfo},
 #endif
     {"TX status",.get_value_text=getTxStatus},

@@ -236,12 +236,12 @@ static void testCalibratedSquelch(void) {
 static void testDetectionAndInit(void) {
   // Fixed by the build, then cached; the SSB patch source goes to the SI driver.
   ReceiverCapabilities c = RX_DEVICE_Capabilities();
-  assert(c.si && !c.broadcast && c.ssb_patch && c.bk_am && patchSources == 1);
+  assert(c.si && c.broadcast == !!BOARD_HAS_BK1080 && c.ssb_patch && c.bk_am && patchSources == 1);
   c = RX_DEVICE_Capabilities();
   assert(c.si && patchSources == 1);
   gDeviceConfig.preferences.mic = 9; gDeviceConfig.preferences.deviation = 130;
   RX_DEVICE_Init();
-  assert(initMic == 9 && initDeviation == 130 && !broadcastParks); // No BK1080 built in.
+  assert(initMic == 9 && initDeviation == 130 && broadcastParks == BOARD_HAS_BK1080);
   memcpy(calibration + CALIBRATION_RX_MISC_OFFSET, "\x03\0\x46\0\x50\0\x2c\x0e", 8);
   RX_DEVICE_Init();
   assert(rxTrim == 3 && rxVolume == 58 && rxDac == 8); // Only K6 crystal trim is restored.
