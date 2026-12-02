@@ -61,7 +61,7 @@ for name in ("GPIO_KEY_OUT0", "GPIO_KEY_OUT1", "GPIO_KEY_OUT2", "GPIO_KEY_OUT3",
 
 # The GPIO tables no longer own the physical values; each board config does.
 for symbol,number in {"UVK1_BK_CSN":9,"UVK1_BK_SCL":8,"UVK1_BK_SDA":9}.items():
-    assert re.search(r"#define\\s+" + symbol + r"\\s+" + str(number) + r"u\\b", k1pins)
+    assert f"#define {symbol} {number}u" in k1pins
 assert "UVK6_LINE_BK_SCL" in k6pins and "GPIOC_PIN_BK48X9_SCL" in k6pins
 assert "#define BOARD_LCD_SPI_PRESCALER 3u" in k10pins
 assert "#define BOARD_LCD_SOFT_RESET_MS 120u" in k10pins
