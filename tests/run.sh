@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 python3 tools/check-layers.py
+python3 tests/uvk10pro-pinmap-regression.py
 python3 tests/flash-regression.py
 python3 tests/resources-regression.py
 "${CC:-cc}" -Isrc -std=c2x -Wall -Wextra -Werror \

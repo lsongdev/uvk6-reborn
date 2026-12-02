@@ -1,25 +1,32 @@
+// Bit-banged I2C for PY32F071, driven by the board's I2C pin descriptor.
 #include "hal/i2c.h"
 #include "hal/systick.h"
-#include "boards/uvk1/pins.h"
+#include "drivers/py32f071/i2c-gpio.h"
+
+// Both BK1080 and SI4732 use this bus; board supplies its physical pins.
+static inline GPIO_TypeDef *bus_port(void) { return PY32_Port(BOARD_I2C_PINS.port); }
 static bool bus_error;
 static inline void i2c_delay_short(void) { TIMER_DelayUs(2); }
 static inline void i2c_delay_long(void) { TIMER_DelayUs(3); }
-static inline void sda_lo(void) { GPIOF->BRR = 1u << UVK1_I2C_SDA; }
-static inline void sda_hi(void) { GPIOF->BSRR = 1u << UVK1_I2C_SDA; }
+static inline void sda_lo(void) { bus_port()->BRR = 1u << BOARD_I2C_PINS.sda; }
+static inline void sda_hi(void) { bus_port()->BSRR = 1u << BOARD_I2C_PINS.sda; }
 static inline void sda_out(void) {} // Open drain always; high releases SDA.
 static inline void sda_in(void) { sda_hi(); }
-static inline bool sda_read(void) { return GPIOF->IDR & (1u << UVK1_I2C_SDA); }
-static inline void scl_lo(void) { GPIOF->BRR = 1u << UVK1_I2C_SCL; }
-static inline void scl_hi(void) { GPIOF->BSRR = 1u << UVK1_I2C_SCL; }
-static inline bool scl_read(void) { return GPIOF->IDR & (1u << UVK1_I2C_SCL); }
+static inline bool sda_read(void) { return bus_port()->IDR & (1u << BOARD_I2C_PINS.sda); }
+static inline void scl_lo(void) { bus_port()->BRR = 1u << BOARD_I2C_PINS.scl; }
+static inline void scl_hi(void) { bus_port()->BSRR = 1u << BOARD_I2C_PINS.scl; }
+static inline bool scl_read(void) { return bus_port()->IDR & (1u << BOARD_I2C_PINS.scl); }
 void I2C_Init(void) {
   scl_hi();
   sda_hi();
-  PY32_PinMode(PY32_PORT_F, UVK1_I2C_SCL, PY32_INPUT, PY32_PULL_UP);
-  PY32_PinMode(PY32_PORT_F, UVK1_I2C_SDA, PY32_INPUT, PY32_PULL_UP);
-  GPIOF->OTYPER |= (1u << UVK1_I2C_SCL) | (1u << UVK1_I2C_SDA);
-  GPIOF->MODER = (GPIOF->MODER & ~((3u << 10) | (3u << 12))) |
-                 (1u << 10) | (1u << 12);
+  PY32_PinMode(BOARD_I2C_PINS.port, BOARD_I2C_PINS.scl, PY32_INPUT, PY32_PULL_UP);
+  PY32_PinMode(BOARD_I2C_PINS.port, BOARD_I2C_PINS.sda, PY32_INPUT, PY32_PULL_UP);
+  bus_port()->OTYPER |= (1u << BOARD_I2C_PINS.scl) | (1u << BOARD_I2C_PINS.sda);
+  const uint32_t scl_shift = 2u * BOARD_I2C_PINS.scl;
+  const uint32_t sda_shift = 2u * BOARD_I2C_PINS.sda;
+  bus_port()->MODER = (bus_port()->MODER &
+                        ~((3u << scl_shift) | (3u << sda_shift))) |
+                       (1u << scl_shift) | (1u << sda_shift);
   bus_error = false;
   TIMER_DelayUs(10);
 }
