@@ -27,9 +27,18 @@ a K10 image or enables writing a device.
 
 The previously supported K6 variants retain the `ENABLE_SI4732` switch;
 `ENABLE_BK1080` defaults to its complement. K1 retains only BK1080.
-The two booleans may be set independently for **future hardware profiles**,
-but correct simultaneous runtime arbitration, audio routing and power control
-must also be verified, rather than inferred from independent GPIO mapping.
+The two receiver booleans are independent. For a board verified to contain
+both chips, the receive layer can report both capabilities, with SI4732 and
+BK1080 mutually exclusive as simultaneous *active audio* sources. The default
+FM preset prefers SI4732 when both are available; selecting BK1080 explicitly
+from the UI is a separate feature, not supplied by pin configuration alone.
+Real K10 Pro power sequencing, RF path, audio mux and populated devices are
+not verified.
+
+The SI4732 reset now has its own logical `GPIO_SI4732_RESET` signal. Legacy
+K6 modifications map it to the same physical PB15 output as the earlier
+BK1080 enable signal, preserving that build's electrical behavior. K10's
+unverified reset path remains unmapped, rather than driving a guessed pin.
 
 The ST7565 driver uses per-board column offset, SPI divider, reset timing
 and clear geometry. K6/K1 values preserve the previous behavior; K10 values

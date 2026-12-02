@@ -67,6 +67,15 @@ for rx_board in uvk6:1 uvk1:0; do
     src/core/dcs.c src/core/text.c src/core/radio-model.c "$dead_strip" -o "$test_binary"
   "$test_binary"
 done
+# Dual auxiliary receiver profile: both share one I2C bus but only one audio route.
+"${CC:-cc}" -Isrc -std=c2x -ffunction-sections -fdata-sections \
+  -Wno-incompatible-pointer-types -DUVK6_ENABLE_SI4732=1 -DUVK6_ENABLE_BK1080=1 \
+  -Isrc/external/CMSIS_5/CMSIS/Core/Include \
+  -Isrc/external/CMSIS_5/Device/ARM/ARMCM0/Include \
+  tests/rx-device-regression.c src/boards/uvk6/calibration.c \
+  src/core/dcs.c src/core/text.c src/core/radio-model.c "$dead_strip" -o "$test_binary"
+"$test_binary"
+
 "${CC:-cc}" -Isrc -std=c2x -Wall -Wextra -Werror tests/tuning-regression.c \
   src/core/tuning.c src/core/radio-state.c src/core/tx-model.c src/core/radio-model.c -o "$test_binary"
 "$test_binary"

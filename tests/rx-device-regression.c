@@ -239,6 +239,11 @@ static void testDetectionAndInit(void) {
   assert(c.si && c.broadcast == !!BOARD_HAS_BK1080 && c.ssb_patch && c.bk_am && patchSources == 1);
   c = RX_DEVICE_Capabilities();
   assert(c.si && patchSources == 1);
+#if UVK6_ENABLE_SI4732 && UVK6_ENABLE_BK1080
+  // Both can be fitted, but the two analog auxiliary audio paths are exclusive.
+  assert(c.broadcast);
+  assert(!RX_DEVICE_CanRunTogether(RX_DEVICE_SI, RX_DEVICE_BROADCAST));
+#endif
   gDeviceConfig.preferences.mic = 9; gDeviceConfig.preferences.deviation = 130;
   RX_DEVICE_Init();
   assert(initMic == 9 && initDeviation == 130 && broadcastParks == BOARD_HAS_BK1080);
